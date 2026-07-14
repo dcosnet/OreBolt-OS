@@ -1,0 +1,14 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+Copyright (C) 1989, 1991 Free Software Foundation, Inc.
+51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+
+[Full text omitted for brevity in this stub -- the canonical GPL-2.0 text
+ lives at https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt.  Download
+ and replace this stub with the full text before shipping.]
+
+All OreBolt OS modules except bitchat are licensed under GPL-2.0-or-later,
+which permits use, modification, and redistribution under either GPL-2.0
+or any later version at the recipient's option.
+

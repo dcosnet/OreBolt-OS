@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING while true; do xset led on; sleep 1; xset led off; sleep 1; done
+ENTER

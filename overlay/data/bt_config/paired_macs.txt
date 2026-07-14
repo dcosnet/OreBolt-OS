@@ -1,0 +1,10 @@
+# Trusted Accessory MAC Allow-List
+# Only pre-registered devices can pair via bt_input_daemon.sh
+# Format: one MAC address per line, colon-separated lowercase hex
+# Lines starting with # are comments
+
+# 8BitDo Micro (gamepad for emulator mode)
+aa:bb:cc:dd:ee:ff
+
+# 8BitDo Zero 2 (backup gamepad)
+11:22:33:44:55:66

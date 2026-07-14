@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING dpkg --get-selections > /installed_packages.txt || rpm -qa > /installed_packages.txt
+ENTER

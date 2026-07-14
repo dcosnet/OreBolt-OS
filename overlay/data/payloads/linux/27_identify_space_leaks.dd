@@ -1,0 +1,7 @@
+CTRL ALT F2
+DELAY 1000
+STRING root
+ENTER
+DELAY 500
+STRING du -ah / 2>/dev/null | sort -rh | head -n 50 > /space_hogs.txt
+ENTER
