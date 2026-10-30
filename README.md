@@ -1,7 +1,7 @@
 # OreBolt OS
 
 A hackable firmware for the HiFiWalker H2 — a $30 MIPS digital audio player
-that ships with a Linux userspace, a 320×320 LCD, and 64 MB of RAM.
+that ships with a Linux userspace, a 320×240 LCD, and 64 MB of RAM.
 
 > **New here?** Jump to [QUICKSTART.md](QUICKSTART.md) for the build-and-deploy
 > walkthrough. This document is the project reference.
@@ -50,10 +50,11 @@ USB-C.  All share the same PCB and run the same OreBolt OS image.
 
 ## Architecture at a glance
 
-The build pipeline is a single `./build.sh` invocation with eight phases:
-dependency verification, workspace integrity check, overlay tree creation,
-LVGL compilation, module compilation, hardware library archiving, artifact
-validation (MIPS ELF + AGPL marker check), and optional SD card deployment.
+The build pipeline is a single `./build.sh` invocation with phases 0–8:
+host dependency and toolchain verification, workspace integrity check,
+overlay tree creation, LVGL compilation, module compilation, hardware
+library archiving, artifact validation (MIPS ELF check), and optional SD
+card deployment.
 The Makefile is split into a thin `Makefile` shell that delegates to
 `Makefile.h2-core-v6.2`, which knows how to build the core runtime, LVGL,
 and all modules in the correct dependency order.
@@ -72,9 +73,8 @@ The platform ships three core artifacts besides the modules themselves:
 
 ## Modules
 
-Seventeen modules, each a self-contained `.mod` binary with its own LVGL
-screen.  They group into four operational categories plus one networking
-module with a separate license tier.
+Sixteen modules, each a self-contained `.mod` binary with its own LVGL
+screen.  They group into four operational categories.
 
 ### Offense / payload delivery
 
@@ -171,7 +171,7 @@ GPS-accurate positioning — it is coarse proximity estimation based on RF
 signal propagation, but on a device the size of a deck of cards, coarse is
 what you get and coarse is useful.
 
-The **radar_ui** layer renders a 320×320 LVGL canvas with a rotating sweep
+The **radar_ui** layer renders a full-screen LVGL canvas with a rotating sweep
 line, four range rings, and color-coded blips for each tracked target.  Blip
 color encodes signal strength (bright green for close, dim red for far), and
 velocity vectors show whether a target is approaching or receding.  When a
@@ -211,6 +211,14 @@ as USB Consumer Control HID commands through `/dev/hidg1`.  The module turns
 the H2 into a physical audio mixer — plug it into a host, twist the scroll
 wheel, and the host's volume changes.
 
+**`scalpel.mod`** — Acoustic Scalpel live sound synthesizer.  A POSIX-
+threaded audio engine writes raw S16-LE samples to `/dev/dsp` at 44.1 kHz,
+generating SINE or SQUARE diagnostic tracking tones.  The rotary encoder
+tunes the frequency in real time across the full 20 Hz – 20 kHz audible
+band, and the UI shows the live frequency, waveform type, and status.
+Useful for driving a test signal into an input chain while probing or
+calibrating external hardware.
+
 **`noise.mod`** — True random number generator.  Pulls 32-byte entropy blocks
 from the kernel via `getrandom(GRND_RANDOM)` and pipes them to the host over
 CDC ACM serial (`/dev/ttyGS0`) at 100 Hz.  The entropy source is the hardware
@@ -237,19 +245,6 @@ The Hiby Player and OreBolt OS coexist on the same hardware
 through SD card file management alone.  If the user has installed
 Rockbox separately, it can also share the SD card.
 
-### Networking
-
-**`bitchat.mod`** — Mesh chat, and the only module under AGPL-3.0-only.  An
-independent C implementation of the BitChat wire protocol — not affiliated
-with, sponsored by, or endorsed by Permissionless Tech, LLC.  The name is
-used under nominative fair use (see [LICENSE.md](LICENSE.md) section 8).  It
-implements the full `BITCHAT_MSG_*` message type set, advertises its Written
-Offer URL on every mesh HELLO via `BITCHAT_MSG_LICENSE`, and uses
-`mod_radio_input_multiplex` (BLE + LoRa + 433 MHz) as its transport layer.
-The mesh implementation itself lives in `mod_bitchat_mesh.c` within
-`liborebolt.a`, compiled with a mandatory `-DAGPL_BITCHAT` flag — the build
-fails without it, enforced in `build.sh` Phase 7.
-
 ## Hardware library (`liborebolt.a`)
 
 A static archive linked into every `.mod` binary.  Source lives under
@@ -262,9 +257,8 @@ not implement themselves.
 | `mod_forensics.c` | Forensic extraction engine — dispatches `.dd` payloads by OS profile |
 | `mod_panic_purge.c` | Software panic purge — zeroes volatile state before hardware purge |
 | `mod_panic_hardware_purge.c` | Hardware panic purge — GPIO-driven SD power cut and SPI flash WP |
-| `mod_radio_input_multiplex.c` | Radio input multiplexer (BLE + LoRa + 433 MHz); bitchat transport |
+| `mod_radio_input_multiplex.c` | Radio input multiplexer (BLE + LoRa + 433 MHz); future RF transports |
 | `mod_ui_frame_graphics.c` | RGB565 blitters, double-buffer management, scroll wheel routing |
-| `mod_bitchat_mesh.c` | BitChat mesh networking (AGPL-3.0-only; `-DAGPL_BITCHAT` required) |
 
 ## Documentation
 
@@ -283,12 +277,10 @@ not implement themselves.
 
 Multi-tier.  Full analysis in [LICENSE.md](LICENSE.md).
 
-- **bitchat mesh module**: AGPL-3.0-only
-- **All other OreBolt OS code**: GPL-2.0-or-later
+- **All OreBolt OS code**: GPL-2.0-or-later
 - **LVGL / lv_drivers**: MIT (upstream)
 - **Documentation**: CC-BY-4.0
 
-Modifying and deploying the bitchat module triggers AGPL v3 section 13 — you
-must make your modified source available to anyone who interacts with your
-node over the mesh.  Replace the `BITCHAT_SOURCE_URL` placeholder in
-`src/modules/mod_bitchat_mesh.c` before deploying.
+The bitchat mesh module (previously the sole AGPL-3.0-only component)
+has been removed from the tree.  [LICENSE.md](LICENSE.md) retains the
+AGPL boundary analysis in case the module is reintroduced.

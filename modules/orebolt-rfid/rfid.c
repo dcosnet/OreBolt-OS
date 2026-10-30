@@ -5,8 +5,9 @@
  *
  * RFID/NFC reader module.
  *
- * Stub: full module surface (init/deinit) so the build links cleanly.
- *            against liblvgl.so.  Hardware-specific implementation pending.
+ * Stub: placeholder screen with init/deinit surface.  main() runs the
+ * LVGL loop until BACK is pressed.  Hardware-specific implementation
+ * pending.
  */
 #include "h2_ui.h"
 #include "log_manager.h"
@@ -33,4 +34,31 @@ void rfid_deinit(void)
         rfid_screen = NULL;
     }
     LOG_INF("rfid deinit");
+}
+
+int main(void)
+{
+    init_h2_graphics_runtime("RFID READER");
+    rfid_init(lv_scr_act());
+
+    int input_fd = open("/dev/input/event0", O_RDONLY | O_NONBLOCK);
+    struct input_event ev;
+
+    for (;;) {
+        lv_timer_handler();
+
+        if (input_fd >= 0 &&
+            read(input_fd, &ev, sizeof(struct input_event)) > 0) {
+            if (ev.type == EV_KEY && ev.value == 1 &&
+                ev.code == H2_KEY_BACK) {
+                break;
+            }
+        }
+
+        usleep(5000);
+    }
+
+    if (input_fd >= 0) close(input_fd);
+    rfid_deinit();
+    return 0;
 }

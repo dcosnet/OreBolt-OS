@@ -355,7 +355,7 @@ int bledsp_init(void)
     last_poll_ms = mono_ms();
 
     if (ble_start_scan() < 0) {
-        LOG_WARN("bledsp: BLE init failed, entering simulation mode");
+        LOG_WRN("bledsp: BLE init failed, entering simulation mode");
         sim_mode = 1;
     } else {
         sim_mode = 0;

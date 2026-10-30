@@ -311,7 +311,7 @@ ls -1 Makefile Makefile.h2-core-v6.2 Makefile.orebolt-v1.5 \
        PREREQUISITES.md HEADERS.md LICENSE.md CHANGELOG.md \
        ARCHITECTURE.md README.md BUILD_MANIFEST.txt SHA256SUMS
 
-# All 18 module source files
+# All 17 module source files
 ls -1 modules/orebolt-vault/vault.c \
        modules/orebolt-nettap/scalpel.c \
        modules/orebolt-deploy/deploy.c \
@@ -330,15 +330,14 @@ ls -1 modules/orebolt-vault/vault.c \
        modules/orebolt-proxalarm/bledsp.c \
        modules/orebolt-proxalarm/proxvec.c \
        modules/orebolt-proxalarm/radar_ui.c \
-       modules/orebolt-proxalarm/proxalarm.c \
-       modules/orebolt-bitchat/bitchat.c
+       modules/orebolt-proxalarm/proxalarm.c
 
 # Init scripts
 ls -1 overlay/etc/init.d/S98retro-input \
        overlay/etc/init.d/S99broker \
        overlay/etc/init.d/bt_input_daemon.sh
 
-# Hardware library sources (7 files)
+# Hardware library sources (6 files + 1 header)
 ls -1 src/modules/
 ```
 
@@ -466,15 +465,6 @@ sed -i 's/USE_EVDEV 0/USE_EVDEV 1/' lv_drv_conf.h
 `build.sh` Phase 5 will detect the existing `lvgl/src/` and skip
 cloning.
 
-### bitchat.mod missing AGPL_BITCHAT marker
-```
-[-] bitchat.mod missing AGPL_BITCHAT marker (license violation)
-```
-`mod_bitchat_mesh.c` was compiled without `-DAGPL_BITCHAT`.  This
-should not happen if you build via `make` or `./build.sh` (both set
-the define in `Makefile.orebolt-v1.5`).  If you are building
-manually, add `-DAGPL_BITCHAT` to `CFLAGS`.
-
 ### Binary format verification fails
 ```
 [-] BAD: h2_test -- ELF 64-bit LSB executable, x86-64
@@ -489,14 +479,12 @@ The build picked up the host GCC instead of the cross-compiler.  Run
 OreBolt OS uses a multi-tier licensing strategy.  See
 [LICENSE.md](LICENSE.md) for the full strategy.
 
-- **bitchat mesh module**: AGPL-3.0-only
-- **All other OreBolt OS modules**: GPL-2.0-or-later
+- **All OreBolt OS modules**: GPL-2.0-or-later
 - **LVGL/lv_drivers**: MIT (upstream)
 
-If you modify and deploy bitchat, you MUST make your modified source
-available to anyone who interacts with your modified node over the mesh
-(AGPL v3 §13).  Replace the `BITCHAT_SOURCE_URL` placeholder in
-`mod_bitchat_mesh.c` with your real Written Offer URL before deploying.
+The bitchat mesh module (formerly AGPL-3.0-only) has been removed
+from the tree; [LICENSE.md](LICENSE.md) retains the AGPL boundary
+analysis in case it is reintroduced.
 
 ---
 
@@ -506,12 +494,12 @@ available to anyone who interacts with your modified node over the mesh
 |---|---|---|
 | 0 | Checks for `base-devel`, `git`, `make`, `python3`, SD utils; probes for `KERNEL_HEADERS` | Install host deps + FiiO M3K kernel tree (Sections 1, 3) |
 | 1 | Verifies `mipsel-linux-musl-{gcc,strip,ar,ranlib}` exist and target MIPS | Install the toolchain (Section 2) |
-| 2 | Validates all 18 module source files, init scripts, and required top-level files | Clone the workspace (Section 5) |
+| 2 | Validates all 17 module source files, init scripts, and required top-level files | Clone the workspace (Section 5) |
 | 3 | Creates the `overlay/` directory tree (apps/, usr/lib/, usr/bin/, etc.) | Nothing |
 | 4 | Sets executable permissions on init scripts and utility scripts | Nothing |
-| 5 | Builds H2 Core v6.2: clones LVGL/lv_drivers, compiles liblvgl.so, h2_test launcher, 18 modules, input mapper | Have network access (or pre-clone LVGL) |
+| 5 | Builds H2 Core v6.2: clones LVGL/lv_drivers, compiles liblvgl.so, h2_test launcher, 16 modules, input mapper | Have network access (or pre-clone LVGL) |
 | 6 | Builds OreBolt OS: compiles liborebolt.a and generates 150-payload matrix | Nothing |
-| 7 | Verifies all artifacts exist, checks MIPS LE ELF, verifies bitchat AGPL marker | Nothing |
+| 7 | Verifies all artifacts exist, checks MIPS LE ELF | Nothing |
 | 8 | Copies everything to SD card mount point, creates ROM directories | Mount SD card (Section 6) |
 
 **In summary, you only need to do Sections 1, 2, 3, 5, and 6 before
@@ -531,8 +519,8 @@ needed for producing a full rootfs image.
 [ ] FiiO M3K GPL kernel tree at /opt/fiio-m3k-linux/
 [ ] make headers-check passes
 [ ] Workspace cloned into h2-workspace/
-[ ] All 18 module source files present
-[ ] LICENSE.md reviewed (bitchat = AGPL-3.0-only)
+[ ] All 17 module source files present
+[ ] LICENSE.md reviewed (all modules GPL-2.0-or-later)
 [ ] SD card formatted (FAT32) and mounted at /mnt/h2-sd/
 [ ] Ready to run: ./build.sh
 ```

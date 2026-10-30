@@ -1,10 +1,17 @@
 # OreBolt OS v1.7 -- Multi-Tier Licensing Strategy
 
-> **TL;DR** -- bitchat mesh module is **AGPL-3.0-only**.  Everything else in
-> OreBolt OS is **GPL-2.0-or-later**.  LVGL/lv_drivers stay **MIT** (upstream).
-> The AGPL boundary is a single .mod binary; it does **not** virally relicense
-> the rest of OreBolt OS because the rest of OreBolt OS is not a derivative work of
-> bitchat.  See §4 for the boundary analysis.
+> **TL;DR** -- Everything in OreBolt OS is **GPL-2.0-or-later**.
+> LVGL/lv_drivers stay **MIT** (upstream).  The bitchat mesh module, formerly
+> the sole **AGPL-3.0-only** component, has been removed from the tree (see
+> the status note below); its boundary analysis is retained here in case it
+> is reintroduced.
+
+> **Status (2026-10)** -- The bitchat mesh module
+> (`modules/orebolt-bitchat/`, `src/modules/mod_bitchat_mesh.c`,
+> `bitchat.mod`) was removed from the OreBolt OS tree pending review of the
+> upstream BitChat project's legal situation.  The AGPL analysis in sections
+> 1, 3, 4, 6 and 7 describes the licensing strategy that would apply if the
+> module is reintroduced.  Until then, every module is GPL-2.0-or-later.
 
 ---
 
@@ -46,8 +53,8 @@ firmware cannot lock them out of their own hardware.
 | h2_test (launcher) | GPL-2.0+ | `GPL-2.0-or-later` | `overlay/usr/bin/h2_test`, `main.c` |
 | retro_input_mapper | GPL-2.0+ | `GPL-2.0-or-later` | `overlay/usr/bin/retro_input_mapper` |
 | liborebolt.a (static hw lib) | GPL-2.0+ | `GPL-2.0-or-later` | `liborebolt.a`, `src/modules/*.c` |
-| 17 userland modules | GPL-2.0+ | `GPL-2.0-or-later` | `modules/orebolt-{vault,nettaps,...,proxalarm}/*.c`, `overlay/apps/*.mod` |
-| **bitchat mesh module** | **AGPL-3.0-only** | **`AGPL-3.0-only`** | `modules/orebolt-bitchat/bitchat.c`, `src/modules/mod_bitchat_mesh.c`, `overlay/apps/bitchat.mod` |
+| 16 userland modules | GPL-2.0+ | `GPL-2.0-or-later` | `modules/orebolt-{vault,nettaps,...,proxalarm}/*.c`, `overlay/apps/*.mod` |
+| bitchat mesh module | **removed from tree** | -- | formerly `modules/orebolt-bitchat/bitchat.c`, `src/modules/mod_bitchat_mesh.c`, `overlay/apps/bitchat.mod` |
 | Init scripts | GPL-2.0+ | `GPL-2.0-or-later` | `overlay/etc/init.d/*` |
 | Documentation | CC-BY-4.0 | `CC-BY-4.0` | `*.md`, `*.txt` |
 
@@ -61,7 +68,7 @@ The AGPL v3 §13 "Modified Corresponding Source" obligation extends to:
   GPL-2.0+ liborebolt.a)
 
 The AGPL obligation does **not** extend to:
-- The other 17 userland modules (vault, pauto, etc.) -- they are separate
+- The other 16 userland modules (vault, pauto, etc.) -- they are separate
   programs that happen to share a launcher and a UI library.  They are not
   derivative works of bitchat.
 - `liborebolt.a` -- bitchat links TO liborebolt.a, not the other way around.
@@ -99,7 +106,7 @@ Offer URL.**
 
 Three reasons:
 
-1. **Anti-tivoization is already covered by GPL-2.0+ for the other 17
+1. **Anti-tivoization is already covered by GPL-2.0+ for the other 16
    modules.**  GPL v2 §3(c) and GPL v3 §6 already require installable
    source for User Products.  AGPL's §6 is functionally identical to GPL
    v3 §6 -- the only thing AGPL adds is §13 (the network-interaction
@@ -123,7 +130,8 @@ Three reasons:
 
 ## 6. Practical compliance checklist
 
-Before deploying a modified H2 with bitchat:
+Before deploying a modified H2 with bitchat (if/when the module is
+reintroduced):
 
 - [ ] Replaced `BITCHAT_SOURCE_URL` placeholder with a real URL pointing
       to your modified bitchat source (tarball, git repo, or Written
@@ -139,7 +147,7 @@ Before deploying a modified H2 with bitchat:
 - [ ] The H2 firmware allows installing a modified `bitchat.mod` (i.e.,
       the device is not tivoized against AGPL §6).
 
-## 8. BitChat Naming: Nominative Fair Use
+## 7. BitChat Naming: Nominative Fair Use
 
 The `bitchat` module is an **independent C implementation** of the BitChat
 decentralized mesh protocol.  It is not affiliated with, sponsored by, or
@@ -161,7 +169,7 @@ This naming convention is consistent with industry practice for
 third-party protocol libraries (e.g., `libbitchat`, `bitchat-c`,
 `bitchat-sys` in Rust).
 
-## 9. If you want to relicense the whole stack
+## 8. If you want to relicense the whole stack
 
 If a future version of OreBolt OS decides to put everything under AGPL, the
 only blockers are:

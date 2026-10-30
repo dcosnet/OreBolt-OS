@@ -3,7 +3,8 @@
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * Radio input multiplexer (BLE + LoRa + 433MHz) for bitchat transport.
+ * Radio input multiplexer (BLE + LoRa + 433MHz) for radio-attached
+ * input devices and future RF transports.
  *
  * GPIO register access goes through the FiiO M3K GPL kernel
  *       headers at $(KERNEL_HEADERS)/arch/mips/include/asm/mach-jz4760/.

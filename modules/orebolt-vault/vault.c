@@ -271,7 +271,7 @@ int main(void) {
         } else {
             if (current_mode != MODE_WIRELESS) {
                 LOG_INF("switching to WIRELESS BLE mode");
-                system("echo \"\" > /sys/kernel/config/usb_gadget/wh_tool/UDC 2>/dev/null");
+                system("echo \"\" > /sys/kernel/config/usb_gadget/orebolt/UDC 2>/dev/null");
                 system("/usr/bin/enable_vault_ble.sh 2>/dev/null");
                 current_mode = MODE_WIRELESS;
             }

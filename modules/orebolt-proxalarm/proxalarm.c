@@ -127,7 +127,7 @@ int main(int argc, char **argv)
     /* Open input device */
     int input_fd = open("/dev/input/event0", O_RDONLY | O_NONBLOCK);
     if (input_fd < 0) {
-        LOG_WARN("proxalarm: cannot open input device: %s", strerror(errno));
+        LOG_WRN("proxalarm: cannot open input device: %s", strerror(errno));
     }
 
     last_scan_ms = mono_ms();

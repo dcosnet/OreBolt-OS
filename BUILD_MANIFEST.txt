@@ -9,7 +9,9 @@
  CHANGES VS v1.6 (full diff in CHANGELOG.md)
  ----------------------------------------------------------------
   CHANGED:
-   - Module count: 17 .mod binaries + 1 daemon (unchanged)
+   - Module count: 16 .mod binaries + 1 daemon (bitchat removed)
+   - bitchat mesh module and its AGPL build infrastructure removed
+     from the tree (see CHANGELOG.md)
    - All documentation language revised for clarity and consistency
    - retro.mod game launcher documented and listed across all docs
    - Makefile.h2-core-v6.2 -> v6.5
@@ -17,8 +19,8 @@
    - main.c: all module versions bumped to 1.7
    - S99broker: OREBOLT_VERSION set to 1.7
 
-  STILL STUBS (4 modules):
-   - rfid, glitch, pwdb, bitchat
+  STILL STUBS (3 modules):
+   - rfid, glitch, pwdb
 
  ----------------------------------------------------------------
  FILE INVENTORY (counts)
@@ -27,10 +29,11 @@
                                        inject_payloads.sh, lv_conf.h.dist)
   Headers:                      2   (h2_ui.h, log_manager.h)
   Master launcher:              1   (main.c)
-  Userland modules (.c):       21   (17 .mod + retro_input_mapper + 2 in retro + 1 proxalarm header)
-  HW library (.c):              7   (src/modules/mod_*.c)
+  Userland modules (.c):       20   (19 .mod sources + retro_input_mapper;
+                                       proxalarm has 4 of the 19)
+  HW library (.c):              6   (src/modules/mod_*.c)
   Proxalarm internal headers:   3   (bledsp.h, proxvec.h, radar_ui.h)
-  Proxalarm sources:             4   (bledsp.c, proxvec.c, radar_ui.c, proxalarm.c)
+  Proxalarm sources:            4   (subset of the 20 userland sources above)
   HW library header:            1   (src/modules/panic_purge_api.h)
   Init scripts:                 3   (S98retro-input, S99broker,
                                        bt_input_daemon.sh)
@@ -39,7 +42,6 @@
                                        sms, gg, pce, atari2600, ngp)
   Vault data files:             3   (syslog.log, failures.dat, Provision.txt)
   BT config:                    1   (paired_macs.txt)
-  Chat config:                  1   (macros.txt)
   Linux payloads (.dd):        50   (reference set; macos/windows generated
                                        at build time)
   Documentation:                8   (README, QUICKSTART, PREREQUISITES, HEADERS, LICENSE,
@@ -47,12 +49,14 @@
   License stubs:                3   (AGPL-3.0, GPL-2.0, MIT)
   Integrity manifest:           1   (SHA256SUMS)
 
-  TOTAL source/doc files:      111
+  TOTAL source/doc files:       60  (excludes the 50 reference .dd payloads
+                                       and the SHA256SUMS manifest itself;
+                                       ROM directories are created at build)
   TOTAL Linux .dd payloads:     50
-  GRAND TOTAL:                 161
+  GRAND TOTAL:                 110
 
  ----------------------------------------------------------------
- MODULE INVENTORY (17 .mod + 1 daemon)
+ MODULE INVENTORY (16 .mod + 1 daemon)
  ----------------------------------------------------------------
   ID  Name                     License          Status
   --  ----                     -------          ------
@@ -72,11 +76,10 @@
   13  glitch                   GPL-2.0-or-later stub
   14  pwdb                     GPL-2.0-or-later stub
   15  proxalarm                GPL-2.0-or-later v1.7 (BLE/WiFi proximity alarm)
-  16  bitchat                  AGPL-3.0-only    stub
   --  retro_input_mapper      GPL-2.0-or-later v1.7 (uinput gamepad daemon)
 
  ----------------------------------------------------------------
- HARDWARE LIBRARY (liborebolt.a, 7 modules)
+ HARDWARE LIBRARY (liborebolt.a, 6 modules)
  ----------------------------------------------------------------
   mod_core_hid.c                 GPL-2.0-or-later stub
   mod_forensics.c                GPL-2.0-or-later stub
@@ -84,17 +87,15 @@
   mod_panic_purge.c              GPL-2.0-or-later stub
   mod_radio_input_multiplex.c    GPL-2.0-or-later stub
   mod_ui_frame_graphics.c        GPL-2.0-or-later stub
-  mod_bitchat_mesh.c             AGPL-3.0-only    (full license header)
 
  ----------------------------------------------------------------
  KNOWN LIMITATIONS
  ----------------------------------------------------------------
   - 3 modules remain stubs (rfid, glitch, pwdb).
     These require hardware-specific or design-phase work.
-  - bitchat is a stub with full AGPL compliance infrastructure.
-  - licenses/AGPL-3.0.txt is a stub.  Run:
+  - licenses/AGPL-3.0.txt is a stub retained for reference in case
+    the bitchat module is reintroduced.  Run:
       curl -o licenses/AGPL-3.0.txt https://www.gnu.org/licenses/agpl-3.0.txt
-  - BITCHAT_SOURCE_URL in mod_bitchat_mesh.c is a placeholder.
   - macos/ and windows/ payload folders are populated at build time by
     inject_payloads.sh; only linux/ is shipped as a reference set.
   - Dual-reader input limitation: LVGL encoder driver AND module
@@ -117,7 +118,7 @@
   PREREQUISITES.md  -- host setup, toolchain, SD card prep
   QUICKSTART.md     -- fastest path from fresh host to deployed H2
   HEADERS.md        -- kernel headers sourcing (FiiO M3K + XBurst BSP)
-  LICENSE.md        -- multi-tier licensing (AGPL for bitchat)
+  LICENSE.md        -- licensing (all modules GPL-2.0-or-later)
   ARCHITECTURE.md   -- module layout, SoC, build pipeline
   CHANGELOG.md      -- v1.3 -> v1.7 diff
 ================================================================

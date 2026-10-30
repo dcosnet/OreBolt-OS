@@ -46,7 +46,6 @@ static const h2_module_t modules[] = {
     { H2_MOD_GLITCH,     "glitch",     "1.7", "GPL-2.0-or-later", "glitch.mod" },
     { H2_MOD_PWDB,       "pwdb",       "1.7", "GPL-2.0-or-later", "pwdb.mod" },
     { H2_MOD_PROXALARM,  "proxalarm",  "1.7", "GPL-2.0-or-later", "proxalarm.mod" },
-    { H2_MOD_BITCHAT,    "bitchat",    "1.7", "AGPL-3.0-only",    "bitchat.mod" },
 };
 #define NUM_MODULES (sizeof(modules) / sizeof(modules[0]))
 

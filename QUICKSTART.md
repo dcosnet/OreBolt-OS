@@ -82,7 +82,7 @@ cd h2-workspace
 ./build.sh
 ```
 
-The build script runs eight phases in sequence:
+The build script runs phases 0–8 in sequence:
 
 | Phase | What it does |
 |---|---|
@@ -91,7 +91,7 @@ The build script runs eight phases in sequence:
 | 3–4 | Creates `overlay/` tree, fixes permissions |
 | 5 | Clones LVGL v8.3.11, builds `liblvgl.so`, `h2_test`, all modules, mapper |
 | 6 | Builds `liborebolt.a`, regenerates 150-payload HID matrix |
-| 7 | Validates all artifacts are MIPS LE ELF; checks bitchat AGPL marker |
+| 7 | Validates all artifacts are MIPS LE ELF |
 | 8 | *(only with `--deploy`)* Copies everything to SD card |
 
 ## 5. Verify the build
@@ -107,7 +107,7 @@ Artifacts you should see on disk:
 | `liblvgl.so` | `overlay/usr/lib/` | LVGL v8.3.11 shared library (MIT) |
 | `h2_test` | `overlay/usr/bin/` | Master launcher |
 | `retro_input_mapper` | `overlay/usr/bin/` | Gamepad input mapper daemon |
-| 17 `*.mod` files | `overlay/apps/` | 16 GPL modules + 1 AGPL bitchat |
+| 16 `*.mod` files | `overlay/apps/` | all GPL-2.0-or-later |
 | `liborebolt.a` | `./` | Hardware library static archive |
 | 150 `.dd` payloads | `overlay/data/payloads/{linux,macos,windows}/` | HID macro matrix |
 
@@ -144,7 +144,7 @@ SD_CARD_MOUNT=/mnt/h2-sd ./build.sh --deploy --backup-stock
 sync && sudo umount /mnt/h2-sd && sudo eject /dev/sdX
 ```
 
-Insert the card, power on the H2.  The LVGL UI boots with all 17 modules
+Insert the card, power on the H2.  The LVGL UI boots with all 16 modules
 registered.  Init order: `S98retro-input` → `S99broker` (starts
 `h2_test`) → `bt_input_daemon.sh` (BLE).
 
@@ -159,29 +159,6 @@ registered.  Init order: `S98retro-input` → `S99broker` (starts
 | `[-] BAD: h2_test -- ELF 64-bit LSB executable, x86-64` | `./build.sh --clean && ./build.sh` (host GCC leaked in) |
 | `error: cannot find -lm` | Switch to Rockbox toolchain (step 2, option A) |
 | `fatal: unable to access 'https://github.com/lvgl/lvgl.git'` | Pre-clone LVGL manually (see PREREQUISITES.md section 8) |
-| `[-] bitchat.mod missing AGPL_BITCHAT marker` | If building manually, add `-DAGPL_BITCHAT` to CFLAGS |
-
----
-
-## Before deploying bitchat (AGPL obligation)
-
-If you modify the bitchat module and deploy it where other operators will
-interact with it over the mesh, AGPL v3 section 13 requires you to provide
-your modified source.  Do this before deploying:
-
-```bash
-# 1. Replace the placeholder URL with your real source / Written Offer
-sed -i 's|https://example.invalid/orebolt-bitchat-src|https://your-domain/orebolt-os-bitchat-src|' \
-    src/modules/mod_bitchat_mesh.c
-
-# 2. Drop in the full AGPL license text
-curl -o licenses/AGPL-3.0.txt https://www.gnu.org/licenses/agpl-3.0.txt
-
-# 3. Rebuild
-./build.sh --clean && ./build.sh
-```
-
-Full compliance checklist: [LICENSE.md section 4](LICENSE.md#4-operator-obligations-when-modifying-bitchat).
 
 ---
 
@@ -191,6 +168,6 @@ Full compliance checklist: [LICENSE.md section 4](LICENSE.md#4-operator-obligati
 |---|---|
 | Understand module layout and boot sequence | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Diagnose a toolchain or headers issue | [PREREQUISITES.md section 8](PREREQUISITES.md#8-troubleshooting) |
-| Understand the AGPL/GPL split | [LICENSE.md](LICENSE.md) |
+| Understand the licensing strategy | [LICENSE.md](LICENSE.md) |
 | See the full version history | [CHANGELOG.md](CHANGELOG.md) |
-| Add a new module | `Makefile` header comment, steps 1–5 |
+| Add a new module | `Makefile.h2-core-v6.2` MODULES list + `main.c` module table |

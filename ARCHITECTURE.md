@@ -22,10 +22,10 @@
 
 ```
 +----------------------------------------------------------+
-|  17 OreBolt OS modules (LVGL UI panels, *.mod)              |
+|  16 OreBolt OS modules (LVGL UI panels, *.mod)              |
 |  vault nettaps deploy studio probe vterm pauto              |
 |  extract noise reset retro scalpel rfid glitch              |
-|  pwdb proxalarm(unified) bitchat(AGPL)                       |
+|  pwdb proxalarm(unified)                                     |
 +----------------------------------------------------------+
 |  retro_input_mapper (standalone uinput daemon, hardened)|
 +----------------------------------------------------------+
@@ -42,7 +42,7 @@
 +----------------------------------------------------------+
 ```
 
-## 3. Module inventory (17 modules, v1.7)
+## 3. Module inventory (16 modules, v1.7)
 
 | ID | Module | License | Purpose |
 |---|---|---|---|
@@ -62,7 +62,6 @@
 | 13 | glitch | GPL-2.0+ | Hardware glitch injector (stub) |
 | 14 | pwdb | GPL-2.0+ | Password database (stub) |
 | 15 | **proxalarm** | GPL-2.0+ | **Unified proximity alarm / radar. 3-layer architecture: bledsp (BLE + WiFi stub RSSI scanning), proxvec (kinematics + alarm FSM), radar_ui (LVGL canvas radar display).  NEXT key cycles RF source (BLE/WIFI).** |
-| 16 | **bitchat** | **AGPL-3.0-only** | **Mesh chat networking (stub). Independent C implementation of the BitChat protocol. Not affiliated with, sponsored by, or endorsed by Permissionless Tech, LLC.** |
 | -- | retro_input_mapper | GPL-2.0+ | Integrated uinput gamepad daemon (hardened build) |
 
 ## 4. Build pipeline
@@ -71,12 +70,12 @@
 build.sh
   Phase 0  host dep check + KERNEL_HEADERS probe
   Phase 1  toolchain verification (mipsel-linux-musl-*)
-  Phase 2  workspace integrity check (17 modules + headers + scripts)
+  Phase 2  workspace integrity check (16 modules + headers + scripts)
   Phase 3  overlay/ tree creation
   Phase 4  permission fixups on init scripts
-  Phase 5  H2 Core v6.5 build (LVGL clone + liblvgl.so + h2_test + 17 modules + mapper)
+  Phase 5  H2 Core v6.5 build (LVGL clone + liblvgl.so + h2_test + 16 modules + mapper)
   Phase 6  OreBolt OS v1.7 build (liborebolt.a + 150-payload matrix)
-  Phase 7  artifact verification (MIPS LE ELF check + AGPL marker check)
+  Phase 7  artifact verification (MIPS LE ELF check)
   Phase 8  optional --deploy [--backup-stock] to SD card
 ```
 
@@ -118,24 +117,25 @@ See [HEADERS.md](HEADERS.md) for the full strategy.
 ## 6. Licensing tiers
 
 ```
-  +-------------------+  +-------------------+  +-------------------+
-  | LVGL (MIT)        |  | liborebolt.a      |  | bitchat.mod       |
-  |                   |  | (GPL-2.0+)        |  | (AGPL-3.0-only)   |
-  | shared lib        |  | static archive    |  | separate .mod     |
-  +-------------------+  +-------------------+  +-------------------+
-          |                       |                       |
-          +----------+------------+                       |
-                     v                                    |
-          +-------------------+                            |
-          | 15 userland .mod  |                            |
-          | (GPL-2.0+)        |<--- bitchat links TO ----+
-          +-------------------+    them (not vice versa)
+  +-------------------+  +-------------------+
+  | LVGL (MIT)        |  | liborebolt.a      |
+  |                   |  | (GPL-2.0+)        |
+  | shared lib        |  | static archive    |
+  +-------------------+  +-------------------+
+          |                       |
+          +----------+------------+
+                     v
+          +-------------------+
+          | 16 userland .mod  |
+          | (GPL-2.0+)        |
+          +-------------------+
 ```
 
-The AGPL boundary is the single `bitchat.mod` binary.  bitchat links
-**to** liblvgl.so and liborebolt.a; those libraries do not become AGPL
-just because bitchat links against them.  See [LICENSE.md](LICENSE.md)
-Section 4 for the full boundary analysis.
+The former `bitchat.mod` (AGPL-3.0-only) mesh chat module has been
+removed from the tree; every module is now GPL-2.0-or-later and links
+**to** liblvgl.so and liborebolt.a.  See [LICENSE.md](LICENSE.md) for
+the licensing strategy and the retained AGPL boundary analysis in
+case the module is reintroduced.
 
 ## 7. Firmware coexistence (SD-card-only)
 
@@ -174,8 +174,7 @@ stock firmware backup is created at deploy time with `--backup-stock`.
 ├── apps/
 │   ├── vault.mod
 │   ├── nettaps.mod
-│   ├── ... (13 GPL modules)
-│   └── bitchat.mod                    # AGPL
+│   └── ... (14 more GPL modules)
 ├── etc/init.d/
 │   ├── S98retro-input
 │   ├── S99broker
@@ -183,8 +182,8 @@ stock firmware backup is created at deploy time with `--backup-stock`.
 ├── data/
 │   ├── payloads/
 │   │   ├── linux/01..50.dd            # 50 Linux HID payloads
-│   │   ├── macos/51..62.dd            # 12 macOS HID payloads
-│   │   ├── windows/01..50.dd          # 50 Windows HID payloads
+│   │   ├── macos/01..50.dd            # 50 macOS HID payloads
+│   │   └── windows/01..50.dd          # 50 Windows HID payloads
 │   │   ├── lnx_*_profile_*.macro      # 200 Linux macro profiles
 │   │   ├── win_*_profile_*.macro      # 200 Windows macro profiles
 │   │   └── mac_*_profile_*.macro      # 200 macOS macro profiles
@@ -212,7 +211,6 @@ stock firmware backup is created at deploy time with `--backup-stock`.
 3. `S98retro-input` starts `retro_input_mapper`.
 4. `S99broker` starts `h2_test` with `OREBOLT_VERSION=1.7`
    and `OREBOLT_TARGET_SOC=X1000E` env vars.
-5. `h2_test` initializes LVGL via fbdev, registers all 17 modules,
+5. `h2_test` initializes LVGL via fbdev, registers all 16 modules,
    and enters the LVGL tick loop.
 6. `bt_input_daemon.sh` brings up hci0 for BLE pairing.
-7. bitchat.mod advertises its AGPL source URL via the first mesh HELLO.

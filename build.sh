@@ -5,16 +5,16 @@
 # Phases:
 #   0  host dep check (pacman)
 #   1  toolchain verification (mipsel-linux-musl-*)
-#   2  workspace integrity check (17 modules + headers + scripts)
+#   2  workspace integrity check (16 modules + headers + scripts)
 #   3  overlay/ tree creation
 #   4  permission fixups on init scripts
-#   5  H2 Core v6.5 build (LVGL clone + liblvgl.so + h2_test + 17 modules + mapper)
+#   5  H2 Core v6.5 build (LVGL clone + liblvgl.so + h2_test + 16 modules + mapper)
 #   6  OreBolt OS v1.7 build (liborebolt.a + 150-payload matrix)
 #   7  artifact verification (MIPS LE ELF check, sizes)
 #   8  optional --deploy to SD card
 #
 # v1.7 changes:
-#   * 17 .mod binaries + 1 standalone daemon (unchanged count).
+#   * 16 .mod binaries + 1 standalone daemon (unchanged count).
 #   * retro_input_mapper is a standalone uinput gamepad daemon.
 #   * Documentation and source comments cleaned for consistency.
 # ==============================================================================
@@ -113,27 +113,29 @@ for f in main.c h2_ui.h log_manager.h lv_conf.h.dist Makefile \
     [ -f "$f" ] || die "missing required file: $f"
 done
 
-# 17 modules + 1 standalone daemon (mapper)
+# 16 modules + 1 standalone daemon (mapper)
 EXPECTED_MODULES=(
     vault nettap deploy studio probe vterm pauto extract noise reset
-    retro retro_input_mapper rfid glitch pwdb proxalarm bitchat
+    retro retro_input_mapper rfid glitch pwdb proxalarm
 )
 for m in "${EXPECTED_MODULES[@]}"; do
     # locate the module source -- names don't always match the dir
+    # (nettap builds from scalpel.c; the mapper lives in orebolt-retro/)
     found=0
     for path in modules/orebolt-${m}/${m}.c \
-                modules/orebolt-${m}/$(echo $m | sed 's/^retro_input_mapper$/retro_input_mapper/').c; do
+                modules/orebolt-retro/retro_input_mapper.c \
+                modules/orebolt-nettap/scalpel.c; do
         if [ -f "$path" ]; then found=1; break; fi
     done
     [ $found -eq 1 ] || die "missing module source for: $m"
 done
-ok "17 modules present"
+ok "16 modules present"
 
 # Hardware library sources
 for f in src/modules/mod_core_hid.c src/modules/mod_forensics.c \
          src/modules/mod_panic_hardware_purge.c src/modules/mod_panic_purge.c \
          src/modules/mod_radio_input_multiplex.c src/modules/mod_ui_frame_graphics.c \
-         src/modules/mod_bitchat_mesh.c src/modules/panic_purge_api.h; do
+         src/modules/panic_purge_api.h; do
     [ -f "$f" ] || die "missing: $f"
 done
 
@@ -210,14 +212,10 @@ for f in overlay/usr/bin/h2_test overlay/usr/bin/retro_input_mapper \
     verify_mips "$f"
 done
 for m in "${EXPECTED_MODULES[@]}"; do
+    # retro_input_mapper is a standalone daemon under /usr/bin, not a .mod
+    if [ "$m" = "retro_input_mapper" ]; then continue; fi
     verify_mips "overlay/apps/${m}.mod"
 done
-
-# bitchat AGPL marker check
-if ! strings overlay/apps/bitchat.mod | grep -q "AGPL_BITCHAT"; then
-    die "bitchat.mod missing AGPL_BITCHAT marker (license violation)"
-fi
-ok "bitchat AGPL marker present"
 
 # --- Phase 8: deploy ---------------------------------------------------------
 if [ "$DEPLOY" = "1" ]; then

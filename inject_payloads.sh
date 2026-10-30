@@ -12,6 +12,8 @@
 # ==============================================================================
 set -euo pipefail
 
+log() { echo "[*] $*"; }
+
 PAYLOADS_ROOT="overlay/data/payloads"
 LINUX_DIR="$PAYLOADS_ROOT/linux"
 MACOS_DIR="$PAYLOADS_ROOT/macos"
@@ -53,6 +55,12 @@ generate_payload() {
         cp "$OPERATOR_PAYLOADS_DIR/$os_name/$(printf "%02d" $idx).dd" "$fname"
         return
     fi
+    # If the reference set already ships a payload in this slot (the
+    # shipped linux/ files use descriptive names, e.g. 07_chroot_shell.dd),
+    # keep it and do not shadow it with a generated stub.
+    if ls "$os_dir"/$(printf "%02d" $idx)_* >/dev/null 2>&1; then
+        return
+    fi
     # Otherwise emit a build-time stub marking this slot as available but
     # not yet populated.  The deploy.mod UI will skip empty stubs.
     cat > "$fname" <<EOF
@@ -60,7 +68,7 @@ generate_payload() {
 # OS: $os_name
 # Slot: $(printf "%02d" $idx)/$NUM_PER_OS
 # Source: inject_payloads.sh (no operator content at $OPERATOR_PAYLOADS_DIR/$os_name/$(printf "%02d" $idx).dd)
-# Populate this slot by dropping a HID descriptor at the path above and rerunning `make payloads`.
+# Populate this slot by dropping a HID descriptor at the path above and rerunning \`make payloads\`.
 EOF
 }
 

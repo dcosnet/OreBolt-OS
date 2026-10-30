@@ -3,6 +3,79 @@
 All notable changes to OreBolt OS are documented in this file.
 Format roughly follows Keep-a-Changelog; dates are YYYY-MM-DD.
 
+## [Unreleased]
+
+### Changed
+
+- **Pre-project WH-1 branding replaced with OreBolt.**  The ConfigFS
+  gadget directory (`wh_tool` -> `orebolt`), USB descriptor strings
+  (serialnumber `OREBOLT-SECURE`, manufacturer `OreBolt`, product
+  `OreBolt Pocket Rig`), and the BLE device name
+  (`OREBOLT-BLE-VAULT`) now match the project name.  vault.c's USB
+  teardown path was updated to the new gadget directory so the
+  WIRED -> BLE mode switch keeps working.
+
+### Removed
+
+- **bitchat mesh module removed from the tree.**  Removed pending
+  review of the upstream BitChat project's legal situation.  This
+  drops `modules/orebolt-bitchat/bitchat.c`, the AGPL mesh layer,
+  and `overlay/apps/bitchat.mod`.  Module count is now 16 `.mod`
+  binaries: `H2_MOD_BITCHAT` was removed from the `h2_ui.h` enum
+  and the launcher module table, `mod_bitchat_mesh.c` was dropped
+  from `liborebolt.a` (Makefile.orebolt-v1.5 no longer requires
+  `-DAGPL_BITCHAT`), `bitchat` was removed from the build module
+  list, and `build.sh` no longer performs the AGPL marker check.
+  The AGPL licensing analysis in LICENSE.md is retained in case the
+  module is reintroduced; every remaining module is
+  GPL-2.0-or-later.
+- **overlay/data/chat_config/ removed.**  The BitChat macro
+  templates served only the removed module.
+
+### Fixed
+
+- **build.sh Phase 2 module check false-negatives.**  The
+  integrity check looked for `modules/orebolt-nettap/nettap.c`
+  (actual source: `scalpel.c`) and mapped `retro_input_mapper` to a
+  non-existent directory, so Phase 2 could never pass.  Both
+  candidate paths are now resolved correctly, and Phase 7 no longer
+  expects a `retro_input_mapper.mod` for the standalone daemon.
+- **Master `Makefile` recipes indented with spaces, not tabs.**
+  Every top-level target (`all`, `core`, `payloads`, `headers-check`,
+  ...) failed to parse with `missing separator`.  Recipe indentation
+  converted to tabs; `make help`, `make -n payloads`, and
+  `make -n headers-check` verified.
+- **inject_payloads.sh aborted on an undefined `log()` helper**
+  (declared nowhere; with `set -e` the script died on its first
+  call).  Added the helper.  Also: the payload-stub heredoc was
+  unquoted, so the literal `` `make payloads` `` text in each stub
+  was executed as command substitution on every generated file;
+  the backticks are now escaped.  Generation also skips slots
+  already populated by the shipped linux/ reference set instead of
+  writing duplicate stubs alongside them.
+- **glitch/pwdb/rfid stub modules had no `main()`.**  The core
+  Makefile links each `.mod` as a standalone binary, so all three
+  failed at link time (`undefined reference to main`).  Each stub
+  now carries a minimal LVGL main loop that exits on BACK, matching
+  the launcher's input idiom.
+- **proxalarm/bledsp used the undefined `LOG_WARN` macro.**
+  `log_manager.h` defines `LOG_WRN`; both call sites renamed.
+- **Documentation corrections.**  README: H2 LCD is 320x240 (not
+  320x320), radar canvas is full-screen (radar_ui.c sizes from
+  H2_LCD_WIDTH/HEIGHT), build described as phases 0-8, and the
+  scalpel module is now documented (it was missing from the module
+  guide).  ARCHITECTURE: macOS payload tree corrected to
+  50 payloads (01..50.dd), matching inject_payloads.sh and the
+  150-slot matrix.  BUILD_MANIFEST: file totals reconciled with the
+  actual tree (60 source/doc + 50 payloads = 110) and the proxalarm
+  double-count in the itemization fixed.  LICENSE.md: sections
+  renumbered (7 Nominative Fair Use, 8 Relicensing) after the
+  original section 7 was never written.  QUICKSTART: "add a new
+  module" pointer now references the MODULES list and main.c table
+  (the old reference pointed at nonexistent steps).  S99broker:
+  stale comment about KERNEL_HEADERS exports removed (the script
+  exports only OREBOLT_VERSION/OREBOLT_TARGET_SOC).
+
 ## [v1.7] -- 2026-07-15
 
 ### System Tools Module Rewrite

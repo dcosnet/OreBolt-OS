@@ -1,9 +1,9 @@
 #!/bin/sh
-# Project WH-1 ConfigFS Hardware Blueprint Initialization Script
+# OreBolt OS ConfigFS Hardware Blueprint Initialization Script
 # Configures the Ingenic SoC to expose a Composite USB Device to the Host PC
 
 CONFIGFS_ROOT="/sys/kernel/config/usb_gadget"
-GADGET_DIR="${CONFIGFS_ROOT}/wh_tool"
+GADGET_DIR="${CONFIGFS_ROOT}/orebolt"
 
 # 1. Clean up any stale configurations
 if [ -d "${GADGET_DIR}" ]; then
@@ -34,9 +34,9 @@ echo "0x02"   > bDeviceSubClass
 echo "0x01"   > bDeviceProtocol
 
 mkdir -p strings/0x409
-echo "WH-1-SECURE"      > strings/0x409/serialnumber
-echo "Ingenic Labs"     > strings/0x409/manufacturer
-echo "WH-1 Pocket Rig"  > strings/0x409/product
+echo "OREBOLT-SECURE"     > strings/0x409/serialnumber
+echo "OreBolt"           > strings/0x409/manufacturer
+echo "OreBolt Pocket Rig" > strings/0x409/product
 
 # 3. Define Template Module Functions
 # Function 0: Keyboard HID Node (/dev/hidg0)

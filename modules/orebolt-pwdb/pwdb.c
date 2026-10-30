@@ -5,8 +5,9 @@
  *
  * Password database + bcrypt/argon2 verify.
  *
- * Stub: full module surface (init/deinit) so the build links cleanly.
- *            against liblvgl.so.  Design-phase implementation pending.
+ * Stub: placeholder screen with init/deinit surface.  main() runs the
+ * LVGL loop until BACK is pressed.  Design-phase implementation
+ * pending.
  */
 #include "h2_ui.h"
 #include "log_manager.h"
@@ -33,4 +34,31 @@ void pwdb_deinit(void)
         pwdb_screen = NULL;
     }
     LOG_INF("pwdb deinit");
+}
+
+int main(void)
+{
+    init_h2_graphics_runtime("PASSWORD DATABASE");
+    pwdb_init(lv_scr_act());
+
+    int input_fd = open("/dev/input/event0", O_RDONLY | O_NONBLOCK);
+    struct input_event ev;
+
+    for (;;) {
+        lv_timer_handler();
+
+        if (input_fd >= 0 &&
+            read(input_fd, &ev, sizeof(struct input_event)) > 0) {
+            if (ev.type == EV_KEY && ev.value == 1 &&
+                ev.code == H2_KEY_BACK) {
+                break;
+            }
+        }
+
+        usleep(5000);
+    }
+
+    if (input_fd >= 0) close(input_fd);
+    pwdb_deinit();
+    return 0;
 }

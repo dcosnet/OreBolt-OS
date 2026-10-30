@@ -1,8 +1,8 @@
 # ==============================================================================
-# H2 CORE PLATFORM v6.5  --  LVGL + 17 OreBolt OS Modules
+# H2 CORE PLATFORM v6.5  --  LVGL + 16 OreBolt OS Modules
 # ==============================================================================
 # v1.7 changes from v6.2:
-#   * 17 .mod binaries + 1 standalone mapper daemon.
+#   * 16 .mod binaries + 1 standalone mapper daemon.
 #   * proxalarm handles all proximity sensing (bledsp, proxvec, radar_ui).
 #   * retro.mod is the retro game launcher.
 #   * retro_input_mapper is a standalone uinput gamepad daemon (no LVGL).
@@ -36,7 +36,7 @@ LDLIBS    := -llvgl -lm -ldl -lpthread
 # Extra libs for specific modules
 LDLIBS_BLUETOOTH := -lbluetooth
 
-# v1.7: 17 module .mod binaries (all have main() + own LVGL init)
+# v1.7: 16 module .mod binaries (all have main() + own LVGL init)
 MODULES := \
         vault:modules/orebolt-vault/vault.c \
         nettaps:modules/orebolt-nettap/scalpel.c \
@@ -53,8 +53,7 @@ MODULES := \
         rfid:modules/orebolt-rfid/rfid.c \
         glitch:modules/orebolt-glitch/glitch.c \
         pwdb:modules/orebolt-pwdb/pwdb.c \
-        proxalarm:modules/orebolt-proxalarm/bledsp.c modules/orebolt-proxalarm/proxvec.c modules/orebolt-proxalarm/radar_ui.c modules/orebolt-proxalarm/proxalarm.c \
-        bitchat:modules/orebolt-bitchat/bitchat.c
+        proxalarm:modules/orebolt-proxalarm/bledsp.c modules/orebolt-proxalarm/proxvec.c modules/orebolt-proxalarm/radar_ui.c modules/orebolt-proxalarm/proxalarm.c
 
 # Modules that need extra libraries
 BLUETOOTH_MODULES := proxalarm
@@ -112,7 +111,7 @@ rom-dirs:
         done
         @echo "[OK] ROM directories created: $(ROM_BASE)/{nes,snes,gb,...,ngp}"
 
-# --- 17 module .mod binaries -----------------------------------------------
+# --- 16 module .mod binaries -----------------------------------------------
 modules: lvgl
         @for entry in $(MODULES); do \
                 name=$${entry%%:*}; \

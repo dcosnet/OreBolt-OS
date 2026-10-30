@@ -44,7 +44,6 @@ typedef enum {
     H2_MOD_GLITCH,
     H2_MOD_PWDB,
     H2_MOD_PROXALARM,
-    H2_MOD_BITCHAT,
     H2_MOD_COUNT
 } H2_MODULE_ID;
 

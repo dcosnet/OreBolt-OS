@@ -5,8 +5,9 @@
  *
  * Hardware glitch injector (X1000E GPIO).
  *
- * Stub: full module surface (init/deinit) so the build links cleanly.
- *            against liblvgl.so.  Hardware-dependent implementation pending.
+ * Stub: placeholder screen with init/deinit surface.  main() runs the
+ * LVGL loop until BACK is pressed.  Hardware-dependent implementation
+ * pending.
  */
 #include "h2_ui.h"
 #include "log_manager.h"
@@ -33,4 +34,31 @@ void glitch_deinit(void)
         glitch_screen = NULL;
     }
     LOG_INF("glitch deinit");
+}
+
+int main(void)
+{
+    init_h2_graphics_runtime("GLITCH INJECTOR");
+    glitch_init(lv_scr_act());
+
+    int input_fd = open("/dev/input/event0", O_RDONLY | O_NONBLOCK);
+    struct input_event ev;
+
+    for (;;) {
+        lv_timer_handler();
+
+        if (input_fd >= 0 &&
+            read(input_fd, &ev, sizeof(struct input_event)) > 0) {
+            if (ev.type == EV_KEY && ev.value == 1 &&
+                ev.code == H2_KEY_BACK) {
+                break;
+            }
+        }
+
+        usleep(5000);
+    }
+
+    if (input_fd >= 0) close(input_fd);
+    glitch_deinit();
+    return 0;
 }

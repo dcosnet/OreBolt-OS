@@ -8,7 +8,7 @@ Copyright (C) 1989, 1991 Free Software Foundation, Inc.
  lives at https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt.  Download
  and replace this stub with the full text before shipping.]
 
-All OreBolt OS modules except bitchat are licensed under GPL-2.0-or-later,
+All OreBolt OS modules are licensed under GPL-2.0-or-later,
 which permits use, modification, and redistribution under either GPL-2.0
 or any later version at the recipient's option.
 

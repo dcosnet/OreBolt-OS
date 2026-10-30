@@ -6,13 +6,13 @@
 # Default-Start:     2 3 4 5
 # Default-Stop:      0 1 6
 # Short-Description: OreBolt OS master broker (h2_test launcher)
-# Description:       Boots the LVGL UI and registers all 17 OreBolt OS modules.
+# Description:       Boots the LVGL UI and registers all 16 OreBolt OS modules.
 ### END INIT INFO
 #
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# v1.4: exports KERNEL_HEADERS-aware environment for any module that needs
-#       to introspect its build-time header set (used by probe.mod).
+# Exports OREBOLT_VERSION / OREBOLT_TARGET_SOC so child modules inherit
+# build identity information (reserved for future module introspection).
 
 DAEMON=/usr/bin/h2_test
 PIDFILE=/var/run/orebolt-broker.pid
