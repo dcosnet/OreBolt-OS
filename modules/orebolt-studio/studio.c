@@ -30,7 +30,8 @@ static const char *channel_names[NUM_CHANNELS] = {
     "GAME AUDIO", "DISCORD CHAT", "MICROPHONE", "STREAM MUSIC"
 };
 static const char *channel_symbols[NUM_CHANNELS] = {
-    LV_SYMBOL_VIDEO,  LV_SYMBOL_CHAT, LV_SYMBOL_MICROPHONE, LV_SYMBOL_MUSIC
+    /* LVGL 8's built-in symbol font has no chat/microphone/music glyphs */
+    LV_SYMBOL_VIDEO,  LV_SYMBOL_CALL, LV_SYMBOL_VOLUME_MAX, LV_SYMBOL_AUDIO
 };
 
 static AudioChannel active_channel = MIX_GAME;

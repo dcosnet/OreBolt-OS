@@ -141,8 +141,8 @@ static inline void init_h2_graphics_runtime(const char *module_name) {
     lv_disp_drv_init(&disp_drv);
     disp_drv.draw_buf = &disp_buf;
     disp_drv.flush_cb = fbdev_flush;
-    disp_drv.horizontal_res = 320;
-    disp_drv.vertical_res = 240;
+    disp_drv.hor_res = 320;
+    disp_drv.ver_res = 240;
     lv_disp_drv_register(&disp_drv);
 
     evdev_init();
@@ -150,7 +150,7 @@ static inline void init_h2_graphics_runtime(const char *module_name) {
     lv_indev_drv_init(&indev_drv);
     indev_drv.type = LV_INDEV_TYPE_ENCODER;
     indev_drv.read_cb = evdev_read;
-    lv_indev_register(&indev_drv);
+    lv_indev_drv_register(&indev_drv);
 
     lv_obj_t *scr = lv_scr_act();
     lv_obj_set_style_bg_color(scr, COLOR_BG, LV_PART_MAIN);

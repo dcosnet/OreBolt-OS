@@ -3,7 +3,26 @@
 All notable changes to OreBolt OS are documented in this file.
 Format roughly follows Keep-a-Changelog; dates are YYYY-MM-DD.
 
-## [Unreleased]
+## [v1.7.1] -- 2026-12-25
+
+Build fixes from the 2026-12-18 QA pass, plus the branding and bitchat
+changes below. The bitchat sources are removed from the tree as this
+changelog describes.
+
+### Fixed (2026-12-18 QA pass — verified by building with host gcc; MIPS cross-build and hardware not tested)
+- `Makefile.h2-core-v6.2` could not be parsed at all: recipes were indented with spaces instead of tabs
+- `lv_conf.h` / `lv_drv_conf.h` were not on the include path (added `-I.`), so LVGL itself did not compile
+- `liblvgl.so` was built from a glob list that missed most of LVGL 8.3's nested source folders and left out the fbdev/evdev drivers that `h2_ui.h` calls; sources are now collected with `find` and the two drivers are built into the library
+- `build.sh` never enabled the fbdev/evdev drivers: its `sed` patterns did not match the space-padded defines in the template
+- `build.sh` Phase 2 looked for `h2_ui.h` and `log_manager.h` in the workspace root (they live in `include/`) and so always died
+- LVGL's clock was frozen: `LV_TICK_CUSTOM_SYS_TIME_EXPR (0)` with no `lv_tick_inc()` anywhere meant no LVGL timer — including the display refresh — ever ran. Now a monotonic millisecond clock (`include/h2_tick.h`)
+- `lv_conf.h.dist` enabled only Montserrat 14; modules also use 10, 12 and 22
+- `h2_ui.h` used LVGL 7 names: `horizontal_res`/`vertical_res` → `hor_res`/`ver_res`, `lv_indev_register` → `lv_indev_drv_register`
+- `log_init` / `log_write` / `log_close` / `log_failure_record` were declared but never implemented, so the launcher could not link; added `src/log_manager.c` (rotating structured log, append-only failure records)
+- `proxalarm` was built from `bledsp.c` alone (the module list was split on spaces), so it had no `main()`
+- `retro_input_mapper.c`: `struct uinput_abs_setup` has `absinfo.minimum/maximum`, not `min`/`max`; missing `<stdint.h>`
+- `studio.c` used symbols LVGL 8 does not have (`LV_SYMBOL_CHAT`, `_MICROPHONE`, `_MUSIC`)
+- `SHA256SUMS` regenerated
 
 ### Changed
 

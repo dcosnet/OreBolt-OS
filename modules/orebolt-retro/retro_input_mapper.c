@@ -104,6 +104,7 @@
  * ================================================================
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -193,10 +194,11 @@ static int create_gamepad(int *uinput_fd) {
     ioctl(fd, UI_SET_ABSBIT, ABS_X);   /* d-pad horizontal */
     ioctl(fd, UI_SET_ABSBIT, ABS_Y);   /* d-pad vertical   */
 
+    /* uinput_abs_setup = { code, struct input_absinfo absinfo } */
     struct uinput_abs_setup abs_x = { .code = ABS_X,
-        .min = -1, .max = 1, .fuzz = 0, .flat = 0, .resolution = 0 };
+        .absinfo = { .minimum = -1, .maximum = 1, .fuzz = 0, .flat = 0, .resolution = 0 } };
     struct uinput_abs_setup abs_y = { .code = ABS_Y,
-        .min = -1, .max = 1, .fuzz = 0, .flat = 0, .resolution = 0 };
+        .absinfo = { .minimum = -1, .maximum = 1, .fuzz = 0, .flat = 0, .resolution = 0 } };
     ioctl(fd, UI_ABS_SETUP, &abs_x);
     ioctl(fd, UI_ABS_SETUP, &abs_y);
 

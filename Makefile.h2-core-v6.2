@@ -17,43 +17,57 @@ AR        := $(CROSS)ar
 RANLIB    := $(CROSS)ranlib
 
 ARCHFLAGS := -march=mips32r2 -mhard-float -Os -fPIC -fno-strict-aliasing \
-             -fno-common -Wall -Wextra -Wno-unused-parameter
+	     -fno-common -Wall -Wextra -Wno-unused-parameter
 
 KERNEL_HEADERS ?= /opt/fiio-m3k-linux
 
-INCLUDES  := -Iinclude \
-             -I$(KERNEL_HEADERS)/include/uapi \
-             -I$(KERNEL_HEADERS)/include \
-             -I$(KERNEL_HEADERS)/arch/mips/include \
-             -I$(KERNEL_HEADERS)/arch/mips/include/asm/mach-jz4760 \
-             -Ilvgl -Ilvgl/src -Ilv_drivers
+# -I. : lv_conf.h, lv_drv_conf.h and the lv_drivers/ tree live in the
+#       workspace root; LVGL's own sources include "lv_conf.h" by name.
+INCLUDES  := -I. -Iinclude \
+	     -I$(KERNEL_HEADERS)/include/uapi \
+	     -I$(KERNEL_HEADERS)/include \
+	     -I$(KERNEL_HEADERS)/arch/mips/include \
+	     -I$(KERNEL_HEADERS)/arch/mips/include/asm/mach-jz4760 \
+	     -Ilvgl -Ilvgl/src -Ilv_drivers
 
 CFLAGS    := $(ARCHFLAGS) $(INCLUDES) -DLV_CONF_INCLUDE_SIMPLE=1 \
-             -DLV_LVGL_H_INCLUDE_SIMPLE=1
+	     -DLV_LVGL_H_INCLUDE_SIMPLE=1
 LDFLAGS   := -Loverlay/usr/lib -Wl,-rpath,/usr/lib
 LDLIBS    := -llvgl -lm -ldl -lpthread
+
+# LVGL 8.3 keeps sources in nested folders (core/, extra/layouts/flex/,
+# extra/themes/default/ ...); a fixed glob list missed most of them.
+# The fbdev display and evdev input drivers that h2_ui.h uses are built
+# into the same library.
+LVGL_SRCS := $(shell find lvgl/src -name '*.c' 2>/dev/null) \
+             lv_drivers/display/fbdev.c lv_drivers/indev/evdev.c
+
+# Structured logger (log_manager.h) linked into the launcher and modules
+LOG_SRC   := src/log_manager.c
 
 # Extra libs for specific modules
 LDLIBS_BLUETOOTH := -lbluetooth
 
 # v1.7: 16 module .mod binaries (all have main() + own LVGL init)
+# name:source[,source...] -- commas, not spaces, between one module's files
+# (the recipe loop splits this list on spaces)
 MODULES := \
-        vault:modules/orebolt-vault/vault.c \
-        nettaps:modules/orebolt-nettap/scalpel.c \
-        scalpel:modules/orebolt-scalpel/scalpel.c \
-        deploy:modules/orebolt-deploy/deploy.c \
-        studio:modules/orebolt-studio/studio.c \
-        probe:modules/orebolt-probe/probe.c \
-        vterm:modules/orebolt-vterm/vterm.c \
-        pauto:modules/orebolt-pauto/pauto.c \
-        extract:modules/orebolt-extract/extract.c \
-        noise:modules/orebolt-noise/noise.c \
-        reset:modules/orebolt-reset/reset.c \
-        retro:modules/orebolt-retro/retro.c \
-        rfid:modules/orebolt-rfid/rfid.c \
-        glitch:modules/orebolt-glitch/glitch.c \
-        pwdb:modules/orebolt-pwdb/pwdb.c \
-        proxalarm:modules/orebolt-proxalarm/bledsp.c modules/orebolt-proxalarm/proxvec.c modules/orebolt-proxalarm/radar_ui.c modules/orebolt-proxalarm/proxalarm.c
+	vault:modules/orebolt-vault/vault.c \
+	nettaps:modules/orebolt-nettap/scalpel.c \
+	scalpel:modules/orebolt-scalpel/scalpel.c \
+	deploy:modules/orebolt-deploy/deploy.c \
+	studio:modules/orebolt-studio/studio.c \
+	probe:modules/orebolt-probe/probe.c \
+	vterm:modules/orebolt-vterm/vterm.c \
+	pauto:modules/orebolt-pauto/pauto.c \
+	extract:modules/orebolt-extract/extract.c \
+	noise:modules/orebolt-noise/noise.c \
+	reset:modules/orebolt-reset/reset.c \
+	retro:modules/orebolt-retro/retro.c \
+	rfid:modules/orebolt-rfid/rfid.c \
+	glitch:modules/orebolt-glitch/glitch.c \
+	pwdb:modules/orebolt-pwdb/pwdb.c \
+	proxalarm:modules/orebolt-proxalarm/bledsp.c,modules/orebolt-proxalarm/proxvec.c,modules/orebolt-proxalarm/radar_ui.c,modules/orebolt-proxalarm/proxalarm.c
 
 # Modules that need extra libraries
 BLUETOOTH_MODULES := proxalarm
@@ -65,25 +79,23 @@ all: lvgl launcher mapper modules
 
 # --- LVGL shared library -----------------------------------------------------
 lvgl:
-        @if [ ! -d lvgl/src ]; then \
-                echo "[-] lvgl/src not found.  Run build.sh Phase 5 first, or:"; \
-                echo "    git clone --depth 1 -b v8.3.11 https://github.com/lvgl/lvgl.git"; \
-                echo "    git clone --depth 1 -b v8.3.0 https://github.com/lvgl/lv_drivers.git"; \
-                exit 1; \
-        fi
-        @echo ">>> Building liblvgl.so (v8.3.11)..."
-        $(CC) $(CFLAGS) -shared -fPIC \
-                lvgl/src/*.c lvgl/src/draw/*.c lvgl/src/draw/sw/*.c \
-                lvgl/src/font/*.c lvgl/src/misc/*.c lvgl/src/widgets/*.c \
-                lvgl/src/extra/*.c lvgl/src/extra/layouts/*.c lvgl/src/extra/themes/*.c \
-                -o overlay/usr/lib/liblvgl.so
-        $(STRIP) overlay/usr/lib/liblvgl.so
+	@if [ ! -d lvgl/src ]; then \
+	        echo "[-] lvgl/src not found.  Run build.sh Phase 5 first, or:"; \
+	        echo "    git clone --depth 1 -b v8.3.11 https://github.com/lvgl/lvgl.git"; \
+	        echo "    git clone --depth 1 -b v8.3.0 https://github.com/lvgl/lv_drivers.git"; \
+	        exit 1; \
+	fi
+	@echo ">>> Building liblvgl.so (v8.3.11)..."
+	@mkdir -p overlay/usr/lib overlay/usr/bin overlay/apps
+	$(CC) $(CFLAGS) -shared -fPIC $(LVGL_SRCS) \
+	        -o overlay/usr/lib/liblvgl.so
+	$(STRIP) overlay/usr/lib/liblvgl.so
 
 # --- Master launcher (fork/exec broker) -------------------------------------
 launcher: lvgl
-        @echo ">>> Building h2_test launcher..."
-        $(CC) $(CFLAGS) main.c -o overlay/usr/bin/h2_test $(LDFLAGS) $(LDLIBS)
-        $(STRIP) overlay/usr/bin/h2_test
+	@echo ">>> Building h2_test launcher..."
+	$(CC) $(CFLAGS) main.c $(LOG_SRC) -o overlay/usr/bin/h2_test $(LDFLAGS) $(LDLIBS)
+	$(STRIP) overlay/usr/bin/h2_test
 
 # --- Retro gamepad input mapper daemon (STANDALONE, NO LVGL) ----------------
 # The mapper is a uinput daemon, NOT an LVGL module.
@@ -95,40 +107,40 @@ ROM_BASE    := overlay/data/roms
 ROM_SYSTEMS := nes snes gb gbc gba genesis sms gg pce atari2600 ngp
 
 mapper: $(MAPPER_BIN) rom-dirs
-        @echo "[OK] retro module integrated (daemon + ROM dirs + init script)"
+	@echo "[OK] retro module integrated (daemon + ROM dirs + init script)"
 
 $(MAPPER_BIN): $(MAPPER_SRC)
-        @mkdir -p overlay/usr/bin
-        @echo ">>> Building retro_input_mapper (standalone daemon)..."
-        $(CC) -march=mips32r2 -mhard-float -O2 -Wall -Wextra \
-                -fstack-protector-strong -D_FORTIFY_SOURCE=2 \
-                -Iinclude $< -o $@
-        $(STRIP) --strip-unneeded $@
+	@mkdir -p overlay/usr/bin
+	@echo ">>> Building retro_input_mapper (standalone daemon)..."
+	$(CC) -march=mips32r2 -mhard-float -O2 -Wall -Wextra \
+	        -fstack-protector-strong -D_FORTIFY_SOURCE=2 \
+	        -Iinclude $< -o $@
+	$(STRIP) --strip-unneeded $@
 
 rom-dirs:
-        @for sysdir in $(ROM_SYSTEMS); do \
-                mkdir -p $(ROM_BASE)/$$sysdir; \
-        done
-        @echo "[OK] ROM directories created: $(ROM_BASE)/{nes,snes,gb,...,ngp}"
+	@for sysdir in $(ROM_SYSTEMS); do \
+	        mkdir -p $(ROM_BASE)/$$sysdir; \
+	done
+	@echo "[OK] ROM directories created: $(ROM_BASE)/{nes,snes,gb,...,ngp}"
 
 # --- 16 module .mod binaries -----------------------------------------------
 modules: lvgl
-        @for entry in $(MODULES); do \
-                name=$${entry%%:*}; \
-                src=$${entry#*:}; \
-                extralibs=""; \
-                for bm in $(BLUETOOTH_MODULES); do \
-                        if [ "$$name" = "$$bm" ]; then extralibs="$(LDLIBS_BLUETOOTH)"; fi; \
-                done; \
-                echo ">>> Building module: $$name"; \
-                $(CC) $(CFLAGS) $$src -o overlay/apps/$$name.mod \
-                        $(LDFLAGS) $(LDLIBS) $$extralibs || exit 1; \
-                $(STRIP) overlay/apps/$$name.mod; \
-        done
+	@for entry in $(MODULES); do \
+	        name=$${entry%%:*}; \
+	        src=$$(printf '%s' "$${entry#*:}" | tr ',' ' '); \
+	        extralibs=""; \
+	        for bm in $(BLUETOOTH_MODULES); do \
+	                if [ "$$name" = "$$bm" ]; then extralibs="$(LDLIBS_BLUETOOTH)"; fi; \
+	        done; \
+	        echo ">>> Building module: $$name"; \
+	        $(CC) $(CFLAGS) $$src $(LOG_SRC) -o overlay/apps/$$name.mod \
+	                $(LDFLAGS) $(LDLIBS) $$extralibs || exit 1; \
+	        $(STRIP) overlay/apps/$$name.mod; \
+	done
 
 clean:
-        rm -f overlay/usr/lib/liblvgl.so
-        rm -f overlay/usr/bin/h2_test
-        rm -f overlay/usr/bin/retro_input_mapper
-        rm -f overlay/apps/*.mod
-        rm -rf overlay/data/roms
+	rm -f overlay/usr/lib/liblvgl.so
+	rm -f overlay/usr/bin/h2_test
+	rm -f overlay/usr/bin/retro_input_mapper
+	rm -f overlay/apps/*.mod
+	rm -rf overlay/data/roms

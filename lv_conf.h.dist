@@ -24,8 +24,11 @@
 
 /* Tick */
 #define LV_TICK_CUSTOM          1
-#define LV_TICK_CUSTOM_INCLUDE  <stdint.h>
-#define LV_TICK_CUSTOM_SYS_TIME_EXPR (0)
+/* Monotonic milliseconds. A constant (0) here froze LVGL's clock, so no
+ * timer -- including the display refresh timer -- ever became due and the
+ * screen never redrew. Nothing in the tree calls lv_tick_inc(). */
+#define LV_TICK_CUSTOM_INCLUDE  "h2_tick.h"
+#define LV_TICK_CUSTOM_SYS_TIME_EXPR (h2_tick_ms())
 
 /* Drawing */
 #define LV_DRAW_COMPLEX         1
@@ -34,7 +37,10 @@
 #define LV_USE_GPU_SDL          0
 
 /* Fonts */
+#define LV_FONT_MONTSERRAT_10   1   /* used by main.c and most modules */
+#define LV_FONT_MONTSERRAT_12   1   /* retro, scalpel, studio, vault */
 #define LV_FONT_MONTSERRAT_14   1
+#define LV_FONT_MONTSERRAT_22   1   /* vault */
 #define LV_FONT_DEFAULT         &lv_font_montserrat_14
 
 /* Theme */

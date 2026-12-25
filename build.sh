@@ -106,7 +106,7 @@ export KERNEL_HEADERS
 
 # --- Phase 2: workspace integrity -------------------------------------------
 log "Phase 2: verifying workspace integrity..."
-for f in main.c h2_ui.h log_manager.h lv_conf.h.dist Makefile \
+for f in main.c include/h2_ui.h include/log_manager.h include/h2_tick.h lv_conf.h.dist Makefile \
          Makefile.h2-core-v6.2 Makefile.orebolt-v1.5 build.sh inject_payloads.sh \
          PREREQUISITES.md QUICKSTART.md HEADERS.md LICENSE.md CHANGELOG.md \
          ARCHITECTURE.md README.md BUILD_MANIFEST.txt SHA256SUMS; do
@@ -181,8 +181,9 @@ if [ ! -d lvgl/src ]; then
     [ -f lv_conf.h ] || cp lv_conf.h.dist lv_conf.h
     [ -f lv_drv_conf.h ] || cp lv_drivers/lv_drv_conf_template.h lv_drv_conf.h
     sed -i 's/#if 0/#if 1/'        lv_drv_conf.h
-    sed -i 's/USE_FBDEV 0/USE_FBDEV 1/' lv_drv_conf.h
-    sed -i 's/USE_EVDEV 0/USE_EVDEV 1/' lv_drv_conf.h
+    # the template pads these defines with runs of spaces
+    sed -i -E 's/(define USE_FBDEV +)0/\11/' lv_drv_conf.h
+    sed -i -E 's/(define USE_EVDEV +)0/\11/' lv_drv_conf.h
 fi
 
 make -f Makefile.h2-core-v6.2 all KERNEL_HEADERS="$KERNEL_HEADERS"
